@@ -98,7 +98,12 @@ struct PageTreeFrame<'a> {
 
 impl<'a> PageTreeFrame<'a> {
     fn new(dict: &Dict<'a>, mut ctx: PagesContext<'a>) -> Option<Self> {
-        let kids = dict.get::<Array<'a>>(KIDS)?.raw_iter();
+        // The context of `dict` would make the kids keep the identifiers of all their ancestors.
+        let reader_ctx = ReaderContext::new(dict.ctx().xref(), false);
+        let kids = dict
+            .get_raw::<Array<'a>>(KIDS)?
+            .resolve(&reader_ctx)?
+            .raw_iter();
         ctx.media_box = dict.get::<Rect>(MEDIA_BOX).or(ctx.media_box);
         ctx.crop_box = dict.get::<Rect>(CROP_BOX).or(ctx.crop_box);
         ctx.rotate = dict.get::<i32>(ROTATE).or(ctx.rotate);
